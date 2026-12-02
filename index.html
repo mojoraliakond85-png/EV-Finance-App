@@ -1160,8 +1160,8 @@
 
       <div class="header-right">
         <div class="live-clock-box">
-          <span id="liveClockTime" class="clock-time tabular">07:41:54 pm</span>
-          <span id="liveClockDate" class="clock-date tabular">30 Nov 2026</span>
+          <span id="liveClockTime" class="clock-time tabular">03:53:54 pm</span>
+          <span id="liveClockDate" class="clock-date tabular">02 Dec 2026</span>
         </div>
         <button type="button" id="syncCloudBtn" class="btn btn-dark" onclick="syncCloudNow()" title="Sync with Google Sheets now">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1200,7 +1200,7 @@
   </header>
 
   <!-- Slide-over Three-Line Navigation Menu -->
-  <div id="drawerBackdrop" class="drawer-backdrop no-print hidden" onclick="closeDrawer()"></div>
+  <div id="drawerBackdrop" class="drawer-backdrop hidden no-print" onclick="closeDrawer()"></div>
   <aside id="navDrawer" class="nav-drawer no-print" aria-label="Main Menu">
     <div class="drawer-head">
       <div class="brand-lockup">
@@ -1234,11 +1234,11 @@
       </button>
       <button type="button" class="drawer-item" data-nav="upcoming" onclick="closeDrawer(); openUpcomingModal();">
         <span class="drawer-item-left"><span>3. Upcoming Due List</span></span>
-        <span id="navUpcomingCount" class="tabular" style="font-size:11px;opacity:0.85;">1</span>
+        <span id="navUpcomingCount" class="tabular" style="font-size:11px;opacity:0.85;">0</span>
       </button>
       <button type="button" class="drawer-item" data-nav="overdue" onclick="switchView('overdue'); closeDrawer();">
         <span class="drawer-item-left"><span>4. Overdue</span></span>
-        <span id="navOverdueCount" class="tabular" style="font-size:11px;color:#fca5a5;">3</span>
+        <span id="navOverdueCount" class="tabular" style="font-size:11px;color:#fca5a5;">4</span>
       </button>
       <button type="button" class="drawer-item" data-nav="report" onclick="switchView('report'); closeDrawer();">
         <span class="drawer-item-left"><span>5. Period Statement &amp; Report</span></span>
@@ -1285,7 +1285,7 @@
   <main id="appMain" class="main-wrap"></main>
 
   <!-- Modal: New / Edit Customer Registration -->
-  <div id="customerModal" class="modal-overlay no-print hidden" style="z-index:9995;">
+  <div id="customerModal" class="modal-overlay hidden no-print" style="z-index:9995;">
     <div class="modal-box">
       <div class="modal-head" title="Drag to move popup"><span class="modal-drag-grip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3.5" r="1.3"></circle><circle cx="11" cy="3.5" r="1.3"></circle><circle cx="5" cy="8" r="1.3"></circle><circle cx="11" cy="8" r="1.3"></circle><circle cx="5" cy="12.5" r="1.3"></circle><circle cx="11" cy="12.5" r="1.3"></circle></svg></span>
         <div class="brand-lockup">
@@ -1337,7 +1337,9 @@
               </div>
               <div>
                 <label class="field-label">Auto CIBIL Score (Payment-Driven)</label>
-                <div id="fCibilAutoBadge" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:12px;font-weight:700;color:#475569;"><span class="text-amber">675 (Fair)</span> • Updates on EMI payments</div>
+                <div id="fCibilAutoBadge" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:12px;font-weight:700;color:#475569;">
+                  675 (Fair) • Updates on EMI
+                </div>
               </div>
             </div>
 
