@@ -501,9 +501,22 @@
       height: 44px;
       border-radius: 10px;
       object-fit: cover;
+      object-position: center top;
       border: 1px solid var(--border-strong);
       flex-shrink: 0;
       background: #e2e8f0;
+    }
+    .passport-photo,
+    .passport-photo-print {
+      width: 132px;
+      height: 170px;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      flex-shrink: 0;
+      display: block;
     }
     .cust-name {
       font-size: 14px;
@@ -722,28 +735,72 @@
       padding-bottom: 6px;
       border-bottom: 1px solid var(--border-hairline);
     }
-    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 760px) {
-      .form-grid-2, .form-grid-3, .form-grid-4 { grid-template-columns: 1fr; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .cust-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+    .cust-form-field {
+      width: 100% !important;
+      display: block !important;
+      min-width: 0 !important;
+    }
+    .cust-field-full {
+      grid-column: 1 / -1;
+      width: 100% !important;
+      display: block !important;
+      min-width: 0 !important;
+    }
+    @media (max-width: 767px) {
+      .form-grid-2, .form-grid-3, .form-grid-4,
+      #customerForm .cust-form-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      #customerForm .cust-form-field,
+      #customerForm .cust-field-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        display: block !important;
+        grid-column: 1 / -1 !important;
+      }
+      .modal-overlay { padding: 8px; }
+      .modal-box { max-width: 100%; border-radius: 12px; }
+      .modal-body { padding: 14px; }
     }
     .field-label {
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #334155;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
     .field-input, .field-select, .field-textarea {
-      width: 100%;
-      padding: 8px 10px;
-      font-size: 13px;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      min-height: 46px;
+      padding: 10px 14px;
+      font-size: 16px;
+      line-height: 1.4;
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       background: #ffffff;
       color: var(--text-primary);
       font-family: inherit;
+      display: block;
+    }
+    .field-textarea {
+      min-height: 68px;
+      resize: vertical;
     }
     .field-input:focus, .field-select:focus, .field-textarea:focus {
       outline: 2px solid #2563eb;
@@ -1106,6 +1163,13 @@
         display: none !important;
         content: none !important;
       }
+      .passport-photo,
+      .passport-photo-print {
+        width: 35mm !important;
+        height: 45mm !important;
+        object-fit: cover !important;
+        object-position: center top !important;
+      }
       tr, td, th, .print-box, .sig-row { page-break-inside: avoid !important; }
     }
   </style>
@@ -1160,7 +1224,7 @@
 
       <div class="header-right">
         <div class="live-clock-box">
-          <span id="liveClockTime" class="clock-time tabular">03:53:54 pm</span>
+          <span id="liveClockTime" class="clock-time tabular">05:23:55 pm</span>
           <span id="liveClockDate" class="clock-date tabular">02 Dec 2026</span>
         </div>
         <button type="button" id="syncCloudBtn" class="btn btn-dark" onclick="syncCloudNow()" title="Sync with Google Sheets now">
@@ -1175,7 +1239,7 @@
         <label style="display:inline-flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #334155;border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:700;color:#e2e8f0;cursor:pointer;" title="Automatically push changes to Google Sheets">
           <input type="checkbox" id="headerAutoSyncToggle" checked="" onchange="toggleAutoSync(this.checked)" style="accent-color:#38bdf8;cursor:pointer;">
           <span>Auto-Sync</span>
-          <span id="cloudSyncStatusText" style="font-size:10.5px;color:#34d399;font-weight:800;"></span>
+          <span id="cloudSyncStatusText" style="font-size: 10.5px; color: rgb(253, 224, 71); font-weight: 800;">• Syncing (5 Customers)...</span>
         </label>
         <button type="button" class="btn btn-dark" onclick="openCloudSetupModal()" title="Configure Google Apps Script URL &amp; Copy Script">
           <span>Script Setup / URL</span>
@@ -1285,7 +1349,7 @@
   <main id="appMain" class="main-wrap"></main>
 
   <!-- Modal: New / Edit Customer Registration -->
-  <div id="customerModal" class="modal-overlay hidden no-print" style="z-index:9995;">
+  <div id="customerModal" class="modal-overlay no-print hidden" style="z-index:9995;">
     <div class="modal-box">
       <div class="modal-head" title="Drag to move popup"><span class="modal-drag-grip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3.5" r="1.3"></circle><circle cx="11" cy="3.5" r="1.3"></circle><circle cx="5" cy="8" r="1.3"></circle><circle cx="11" cy="8" r="1.3"></circle><circle cx="5" cy="12.5" r="1.3"></circle><circle cx="11" cy="12.5" r="1.3"></circle></svg></span>
         <div class="brand-lockup">
@@ -1318,41 +1382,36 @@
           <!-- Section 1: Borrower & Loan Parameters (Auto Tenure Rate & Payment-Driven CIBIL) -->
           <div class="form-section">
             <h4 class="form-section-title">1. Borrower &amp; Loan Parameters</h4>
-            <div class="form-grid-3" style="margin-bottom:10px;">
-              <div>
+            <div class="cust-form-grid" style="margin-bottom:12px;">
+              <div class="cust-form-field">
                 <label class="field-label">Customer Full Name *</label>
                 <input type="text" id="fName" class="field-input" required="" placeholder="Full Name">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Phone Number *</label>
                 <input type="tel" id="fPhone" class="field-input tabular" required="" placeholder="10-digit Mobile">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Customer Aadhaar No (12 Digits) *</label>
                 <input type="text" id="fIdNo" class="field-input tabular" required="" inputmode="numeric" maxlength="12" minlength="12" pattern="[0-9]{12}" placeholder="12-digit Aadhaar No" oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)">
               </div>
-              <div style="grid-column: span 2;">
-                <label class="field-label">Address / Location *</label>
-                <input type="text" id="fAddress" class="field-input" required="" placeholder="Village, P.O., District, PIN">
-              </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Auto CIBIL Score (Payment-Driven)</label>
-                <div id="fCibilAutoBadge" style="padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:12px;font-weight:700;color:#475569;">
-                  675 (Fair) • Updates on EMI
-                </div>
+                <div id="fCibilAutoBadge" style="min-height:46px;display:flex;align-items:center;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;font-size:14px;font-weight:700;color:#475569;box-sizing:border-box;"><span class="text-amber">675 (Fair)</span> • Updates on EMI payments</div>
               </div>
-            </div>
-
-            <div class="form-grid-3" style="margin-bottom:10px;">
-              <div>
+              <div class="cust-form-field cust-field-full">
+                <label class="field-label">Address / Village &amp; District *</label>
+                <textarea id="fAddress" class="field-textarea" rows="2" required="" placeholder="Village, P.O., District, PIN"></textarea>
+              </div>
+              <div class="cust-form-field">
                 <label class="field-label">Vehicle Price / Base Amount (₹) *</label>
                 <input type="number" id="fBasePrice" class="field-input tabular" required="" min="1" step="any" placeholder="e.g. 150000" oninput="recalcRegPreview()">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Down Payment / Paid Amount (₹)</label>
                 <input type="number" id="fDownPay" class="field-input tabular" min="0" step="any" value="0" placeholder="0" oninput="recalcRegPreview()">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Tenure Period (Auto Rate Plan) *</label>
                 <select id="fTenure" class="field-select" onchange="onTenureChange()">
                   <option value="12" selected="">12 Months (Auto Plan)</option>
@@ -1361,28 +1420,30 @@
                   <option value="36">36 Months (Auto Plan)</option>
                   <option value="custom">Custom Months</option>
                 </select>
-                <input type="number" id="fCustomTenure" class="field-input tabular hidden" min="1" max="120" placeholder="Enter Months" style="margin-top:6px;" oninput="onCustomTenureInput()">
+                <input type="number" id="fCustomTenure" class="field-input tabular hidden" min="1" max="120" placeholder="Enter Months" style="margin-top:8px;" oninput="onCustomTenureInput()">
               </div>
-            </div>
-
-            <div class="form-grid-3">
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Agreement / Finance Date *</label>
                 <input type="date" id="fFinanceDate" class="field-input tabular" required="" onchange="onFinanceDateChange()">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Manual EMI Start Date *</label>
                 <input type="date" id="fEmiStartDate" class="field-input tabular" required="">
               </div>
-              <div>
-                <label class="field-label">Customer Photo (File / Camera)</label>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <input type="file" id="fPhotoInput" accept="image/*" class="hidden" onchange="handleCustomerPhotoUpload(event)">
-                  <input type="file" id="fPhotoCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleCustomerPhotoUpload(event)">
-                  <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('fPhotoInput').click()">Choose File</button>
-                  <button type="button" class="btn btn-sm btn-blue-soft" onclick="document.getElementById('fPhotoCameraInput').click()">Take Photo</button>
-                  <button type="button" id="fPhotoClearBtn" class="btn btn-sm btn-danger-soft hidden" onclick="clearCustomerPhoto()">Clear</button>
-                  <img id="fPhotoPreview" src="" alt="Preview" class="cust-avatar hidden" style="width:36px;height:36px;">
+              <div class="cust-form-field cust-field-full">
+                <label class="field-label">Customer Passport Photo (File / Camera — 35mm × 45mm)</label>
+                <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+                  <img id="fPhotoPreview" src="" alt="Passport Photo Preview" class="passport-photo hidden">
+                  <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:180px;">
+                    <input type="file" id="fPhotoInput" accept="image/*" class="hidden" onchange="handleCustomerPhotoUpload(event)">
+                    <input type="file" id="fPhotoCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleCustomerPhotoUpload(event)">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('fPhotoInput').click()">Choose File</button>
+                      <button type="button" class="btn btn-sm btn-blue-soft" onclick="document.getElementById('fPhotoCameraInput').click()">Take Photo</button>
+                      <button type="button" id="fPhotoClearBtn" class="btn btn-sm btn-danger-soft hidden" onclick="clearCustomerPhoto()">Clear</button>
+                    </div>
+                    <div style="font-size:11.5px;color:#64748b;">Passport ratio (35mm × 45mm) with top-aligned framing for agreements &amp; printouts.</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1465,42 +1526,42 @@
           <!-- Section 2: EV Specifications & Component Warranties -->
           <div class="form-section">
             <h4 class="form-section-title">2. EV Specifications &amp; Component Warranties</h4>
-            <div class="form-grid-3">
-              <div>
+            <div class="cust-form-grid">
+              <div class="cust-form-field">
                 <label class="field-label">EV Category *</label>
                 <select id="fEvCat" class="field-select" required="">
                   <option value="Electric Scooter" selected="">Electric Scooter</option>
                 </select>
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Model Number / Make *</label>
                 <input type="text" id="fEvModel" class="field-input" required="" placeholder="e.g. Komaki XGT KM Pro">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Chassis / Frame Number</label>
                 <input type="text" id="fChassis" class="field-input tabular" placeholder="Chassis Number">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Battery Serial No</label>
                 <input type="text" id="fBatteryNo" class="field-input tabular" placeholder="Battery Number">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Battery Warranty</label>
                 <input type="text" id="fBatteryWarranty" class="field-input" value="36 Months (3 Years)">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Motor Serial No</label>
                 <input type="text" id="fMotorNo" class="field-input tabular" placeholder="Motor Number">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Motor Warranty</label>
                 <input type="text" id="fMotorWarranty" class="field-input" value="12 Months (1 Year)">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Controller Serial No</label>
                 <input type="text" id="fControllerNo" class="field-input tabular" placeholder="Controller Number">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Controller Warranty</label>
                 <input type="text" id="fControllerWarranty" class="field-input" value="12 Months (1 Year)">
               </div>
@@ -1510,20 +1571,20 @@
           <!-- Section 3: Guarantor Information -->
           <div class="form-section" style="margin-bottom:0;">
             <h4 class="form-section-title">3. Guarantor Information</h4>
-            <div class="form-grid-3">
-              <div>
+            <div class="cust-form-grid">
+              <div class="cust-form-field">
                 <label class="field-label">Guarantor Name *</label>
                 <input type="text" id="fGName" class="field-input" required="" placeholder="Guarantor Name">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Guarantor Phone *</label>
                 <input type="tel" id="fGPhone" class="field-input tabular" required="" placeholder="Guarantor Phone">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Guarantor Aadhaar No (12 Digits) *</label>
                 <input type="text" id="fGIdNo" class="field-input tabular" required="" inputmode="numeric" maxlength="12" minlength="12" pattern="[0-9]{12}" placeholder="12-digit Aadhaar No" oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)">
               </div>
-              <div>
+              <div class="cust-form-field">
                 <label class="field-label">Relation</label>
                 <select id="fGRel" class="field-select">
                   <option value="Father">Father</option>
@@ -1535,9 +1596,9 @@
                   <option value="Friend">Friend / Partner</option>
                 </select>
               </div>
-              <div style="grid-column: span 2;">
+              <div class="cust-form-field cust-field-full">
                 <label class="field-label">Guarantor Residential Address *</label>
-                <input type="text" id="fGAddress" class="field-input" required="" placeholder="Guarantor Address">
+                <textarea id="fGAddress" class="field-textarea" rows="2" required="" placeholder="Guarantor Village, P.O., District, PIN"></textarea>
               </div>
             </div>
           </div>
@@ -1569,14 +1630,14 @@
   </div>
 
   <!-- Modal: Customer Ledger Sheet View -->
-  <div id="ledgerModal" class="modal-overlay hidden no-print" style="z-index:9992;">
+  <div id="ledgerModal" class="modal-overlay no-print hidden" style="z-index:9992;">
     <div class="modal-box modal-xl">
       <div class="modal-head" title="Drag to move popup"><span class="modal-drag-grip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3.5" r="1.3"></circle><circle cx="11" cy="3.5" r="1.3"></circle><circle cx="5" cy="8" r="1.3"></circle><circle cx="11" cy="8" r="1.3"></circle><circle cx="5" cy="12.5" r="1.3"></circle><circle cx="11" cy="12.5" r="1.3"></circle></svg></span>
         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-          <img id="ledgerHeaderAvatar" src="" alt="Customer" class="cust-avatar" style="width:42px;height:42px;border-color:rgba(255,255,255,0.28);">
+          <img id="ledgerHeaderAvatar" src="/src/assets/images/sample_driver_avatar_1792991537424.jpg" alt="Customer" class="cust-avatar" style="width:42px;height:42px;border-color:rgba(255,255,255,0.28);">
           <div style="min-width:0;">
-            <div id="ledgerHeaderName" style="font-size:17px;font-weight:800;">Customer Ledger</div>
-            <div id="ledgerHeaderMeta" style="font-size:11.5px;color:#cbd5e1;" class="tabular"></div>
+            <div id="ledgerHeaderName" style="font-size:17px;font-weight:800;">Pranab Kumar Borah</div>
+            <div id="ledgerHeaderMeta" style="font-size:11.5px;color:#cbd5e1;" class="tabular">Loan ID: AK/EVF/2026/089 • Mayuri Deluxe Pro (E-Rickshaw (Passenger))</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1585,7 +1646,474 @@
           <button type="button" class="close-x" onclick="closeLedgerModal()" aria-label="Close Ledger">×</button>
         </div>
       </div>
-      <div id="ledgerModalBody" class="modal-body"></div>
+      <div id="ledgerModalBody" class="modal-body">
+        <!-- Top Summary Row: 3 Key Metric Cards -->
+        <div class="form-grid-3" style="margin-bottom:14px;">
+          <div class="panel" style="padding:14px;border-left:4px solid #2563eb;">
+            <span class="cust-cell-label">Total Loan / Package Amount</span>
+            <strong class="tabular" style="font-size:21px;display:block;margin:2px 0;color:#0f172a;">₹2,36,300</strong>
+            <div class="tabular text-muted" style="font-size:11.5px;">Down: <strong>₹35,000</strong> • Loan: <strong>₹1,50,000</strong></div>
+          </div>
+          <div class="panel" style="padding:14px;border-left:4px solid #047857;">
+            <span class="cust-cell-label">Total Paid Till Date</span>
+            <strong class="tabular text-emerald" style="font-size:21px;display:block;margin:2px 0;">₹0</strong>
+            <div class="tabular text-muted" style="font-size:11.5px;">0/18 EMIs Paid • Overdue Penalty: <strong>₹0</strong></div>
+          </div>
+          <div class="panel" style="padding:14px;border-left:4px solid #dc2626;">
+            <span class="cust-cell-label">Remaining Balance Due</span>
+            <strong class="tabular text-rose" style="font-size:21px;display:block;margin:2px 0;">₹2,03,550</strong>
+            <div class="tabular text-muted" style="font-size:11.5px;">Overdue: <strong>5</strong> • Overdue Penalty: <strong>₹2,250</strong></div>
+          </div>
+        </div>
+
+        <!-- Profile & CIBIL Split Section -->
+        <div class="print-grid-2" style="margin-bottom:14px;">
+          <div class="panel" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:#1d4ed8;margin-bottom:6px;">Customer Profile</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px;">
+                <div><span class="text-muted">Phone:</span> <strong class="tabular">9864019283</strong></div>
+                <div><span class="text-muted">Aadhaar:</span> <strong class="tabular">XXXX XXXX 1029</strong></div>
+                <div style="grid-column:1 / -1;"><span class="text-muted">Address:</span> <strong>House #42, Kahilipara Road, Near Water Tank</strong></div>
+                <div><span class="text-muted">Loan Start Date:</span> <strong class="tabular">15 Jun 2026</strong></div>
+                <div><span class="text-muted">Monthly EMIs:</span> <strong class="tabular">18 × ₹11,185</strong></div>
+                <div><span class="text-muted">Processing + Doc Charges:</span> <strong class="tabular text-amber">₹3,700</strong></div>
+                <div><span class="text-muted">Custom 1st EMI Start:</span> <strong class="tabular">15 Jul 2026</strong></div>
+              </div>
+            </div>
+            <div style="border-top:1px solid #e2e8f0;padding-top:9px;">
+              <div style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:#4338ca;margin-bottom:6px;">Mandatory Guarantor</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px;">
+                <div><span class="text-muted">Name:</span> <strong>Deepak Kakati</strong> (Brother-in-Law)</div>
+                <div><span class="text-muted">Phone:</span> <strong class="tabular">9854087123</strong></div>
+                <div><span class="text-muted">Aadhaar:</span> <strong class="tabular">-</strong></div>
+                <div><span class="text-muted">Address:</span> <strong>Beltola Tiniali, Guwahati, Assam</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <span style="font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:#0f172a;">Repayment CIBIL Score</span>
+                <span class="badge-inline" style="#fee2e2;color:#b91c1c;border-color:#fca5a5;text-transform:uppercase;border-width:1px;border-style:solid;">High Risk</span>
+              </div>
+              <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:8px;">
+                <span class="tabular text-rose" style="font-size:32px;font-weight:800;line-height:1;">395</span>
+                <span class="tabular text-muted" style="font-size:14px;font-weight:700;">/ 900</span>
+              </div>
+              <div style="height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                <div style="height:100%;width:16%;background:linear-gradient(90deg,#dc2626 0%,#d97706 45%,#2563eb 75%,#047857 100%);"></div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;">
+              <div class="detail-kv text-center" style="padding:8px 6px;">
+                <span class="cust-cell-label" style="font-size:9.5px;">Early</span>
+                <strong class="tabular text-emerald" style="font-size:16px;">0</strong>
+              </div>
+              <div class="detail-kv text-center" style="padding:8px 6px;">
+                <span class="cust-cell-label" style="font-size:9.5px;">On Time</span>
+                <strong class="tabular text-blue" style="font-size:16px;">0</strong>
+              </div>
+              <div class="detail-kv text-center" style="padding:8px 6px;">
+                <span class="cust-cell-label" style="font-size:9.5px;">Late</span>
+                <strong class="tabular text-amber" style="font-size:16px;">0</strong>
+              </div>
+              <div class="detail-kv text-center" style="padding:8px 6px;">
+                <span class="cust-cell-label" style="font-size:9.5px;">Overdue</span>
+                <strong class="tabular text-rose" style="font-size:16px;">5</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Toolbar & Primary Collection CTA -->
+        <div class="panel" style="padding:12px 14px;margin-bottom:14px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-primary" onclick="openPaymentModal('cust-101', 1)">Collect Next Due (#1)</button>
+            <button type="button" class="btn btn-sm btn-blue-soft" onclick="openPrintDocument('cust-101', 'ledger')">Print Ledger / Save PDF</button>
+            <button type="button" class="btn btn-sm btn-blue-soft" onclick="openPrintDocument('cust-101', 'agreement')">2-Page A4 Agreement</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="openPrintDocument('cust-101', 'statement')">Statement / Sheet</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="openPrintDocument('cust-101', 'noc')">NOC Certificate</button>
+            <a href="tel:9864019283" class="btn btn-sm btn-blue">Call</a>
+            <a href="https://wa.me/919864019283?text=Dear%20Pranab%20Kumar%20Borah%2C%20your%20EMI%20of%20Rs.11185%20(Due%20Date%3A%2015%20Jul%202026)%20for%20Loan%20Account%20Number%20AK%2FEVF%2F2026%2F089%20is%20overdue.%20Kindly%20clear%20soon%20to%20avoid%20further%20penalty%20or%20CIBIL%20impact." target="_blank" rel="noopener" class="btn btn-sm btn-emerald-soft">WhatsApp</a>
+            <a href="sms:9864019283?body=Dear%20Pranab%20Kumar%20Borah%2C%20your%20EMI%20of%20Rs.11185%20(Due%20Date%3A%2015%20Jul%202026)%20for%20Loan%20Account%20Number%20AK%2FEVF%2F2026%2F089%20is%20overdue.%20Kindly%20clear%20soon%20to%20avoid%20further%20penalty%20or%20CIBIL%20impact." class="btn btn-sm btn-emerald-soft">SMS</a>
+            <button type="button" class="btn btn-sm btn-outline" onclick="copyCustomerLedgerText('cust-101')">Copy Text</button>
+            <button type="button" class="btn btn-sm btn-amber" onclick="toggleCustomerFine('cust-101')">Waive ₹450 Fine</button>
+          </div>
+
+          <div style="margin-top:10px;padding:9px 12px;border-radius:8px;border:1px dashed #cbd5e1;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;">
+            <div class="text-muted"><strong>Margin details hidden (Owner PIN required)</strong></div>
+                 <button type="button" class="btn btn-sm btn-dark" onclick="openPinModal(() =&gt; renderApp())">Unlock PIN</button>
+          </div>
+        </div>
+
+        <!-- Installment Schedule Table -->
+        <div class="panel" style="padding:12px;margin-bottom:14px;">
+          <div style="font-weight:800;font-size:13px;margin-bottom:8px;">Installment Schedule (0 of 18 Paid)</div>
+          <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="text-center">#</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                  <th class="text-right">Basic EMI</th>
+                  <th class="text-right">Overdue Penalty</th>
+                  <th class="text-right">Total Paid</th>
+                  <th>Payment Date &amp; Time</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+          <tr>
+            <td class="text-center tabular"><strong>#1</strong></td>
+            <td class="tabular">15 Jul 2026</td>
+            <td><span class="badge-inline" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;padding:2px 7px;">OVERDUE</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-rose">₹450<span class="text-rose" style="font-size:10px;display:block;">Active</span></td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 1)">Collect</button>
+                     <button type="button" class="btn btn-sm btn-amber" onclick="toggleInstallmentFine('cust-101', 1)">Waive Fine</button>
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#2</strong></td>
+            <td class="tabular">15 Aug 2026</td>
+            <td><span class="badge-inline" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;padding:2px 7px;">OVERDUE</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-rose">₹450<span class="text-rose" style="font-size:10px;display:block;">Active</span></td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 2)">Collect</button>
+                     <button type="button" class="btn btn-sm btn-amber" onclick="toggleInstallmentFine('cust-101', 2)">Waive Fine</button>
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#3</strong></td>
+            <td class="tabular">15 Sep 2026</td>
+            <td><span class="badge-inline" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;padding:2px 7px;">OVERDUE</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-rose">₹450<span class="text-rose" style="font-size:10px;display:block;">Active</span></td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 3)">Collect</button>
+                     <button type="button" class="btn btn-sm btn-amber" onclick="toggleInstallmentFine('cust-101', 3)">Waive Fine</button>
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#4</strong></td>
+            <td class="tabular">15 Oct 2026</td>
+            <td><span class="badge-inline" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;padding:2px 7px;">OVERDUE</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-rose">₹450<span class="text-rose" style="font-size:10px;display:block;">Active</span></td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 4)">Collect</button>
+                     <button type="button" class="btn btn-sm btn-amber" onclick="toggleInstallmentFine('cust-101', 4)">Waive Fine</button>
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#5</strong></td>
+            <td class="tabular">15 Nov 2026</td>
+            <td><span class="badge-inline" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;padding:2px 7px;">OVERDUE</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-rose">₹450<span class="text-rose" style="font-size:10px;display:block;">Active</span></td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 5)">Collect</button>
+                     <button type="button" class="btn btn-sm btn-amber" onclick="toggleInstallmentFine('cust-101', 5)">Waive Fine</button>
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#6</strong></td>
+            <td class="tabular">15 Dec 2026</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 6)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#7</strong></td>
+            <td class="tabular">15 Jan 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 7)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#8</strong></td>
+            <td class="tabular">15 Feb 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 8)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#9</strong></td>
+            <td class="tabular">15 Mar 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 9)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#10</strong></td>
+            <td class="tabular">15 Apr 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 10)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#11</strong></td>
+            <td class="tabular">15 May 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 11)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#12</strong></td>
+            <td class="tabular">15 Jun 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 12)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#13</strong></td>
+            <td class="tabular">15 Jul 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 13)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#14</strong></td>
+            <td class="tabular">15 Aug 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 14)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#15</strong></td>
+            <td class="tabular">15 Sep 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 15)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#16</strong></td>
+            <td class="tabular">15 Oct 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 16)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#17</strong></td>
+            <td class="tabular">15 Nov 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,185</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 17)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="text-center tabular"><strong>#18</strong></td>
+            <td class="tabular">15 Dec 2027</td>
+            <td><span class="badge-inline" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;font-size:10px;padding:2px 7px;">SCHEDULED</span></td>
+            <td class="text-right tabular">₹11,155</td>
+            <td class="text-right tabular text-muted">₹0</td>
+            <td class="text-right tabular text-emerald"><strong>₹0</strong></td>
+            <td class="tabular" style="font-size:11px;">-</td>
+            <td class="text-center">
+              <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="btn btn-sm btn-primary" onclick="openPaymentModal('cust-101', 18)">Collect</button>
+                     
+                   </div>
+            </td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recorded Transactions History -->
+        <div class="panel" style="padding:12px;margin-bottom:14px;">
+          <div style="font-weight:800;font-size:13px;margin-bottom:8px;">Recorded Transactions (0)</div>
+          <div class="table-wrap" style="max-height:280px;overflow-y:auto;">
+            <table class="data-table">
+              <thead>
+                <tr><th>Ref</th><th>Date &amp; Time</th><th>Remark</th><th>Mode</th><th class="text-right">Amount</th><th class="text-center">Action</th></tr>
+              </thead>
+              <tbody><tr><td colspan="6" class="text-center" style="padding:16px;color:#64748b;">No payments recorded yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Ready-to-Use SMS & WhatsApp Templates -->
+        <div class="panel" style="padding:12px;">
+          <div style="font-weight:800;font-size:13px;margin-bottom:8px;">SMS &amp; WhatsApp Message Templates</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
+            <div class="detail-kv" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+              <div>
+                <span class="cust-cell-label" style="color:#047857;">1. Payment Received</span>
+                <div style="font-size:11.5px;color:#334155;line-height:1.4;">Thank you dear Pranab Kumar Borah for paying Rs.11185 against Loan Number AK/EVF/2026/089 on 15 Jun 2026.</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <a href="sms:9864019283?body=Thank%20you%20dear%20Pranab%20Kumar%20Borah%20for%20paying%20Rs.11185%20against%20Loan%20Number%20AK%2FEVF%2F2026%2F089%20on%2015%20Jun%202026." class="btn btn-sm btn-emerald-soft">SMS</a>
+                <a href="https://wa.me/919864019283?text=Thank%20you%20dear%20Pranab%20Kumar%20Borah%20for%20paying%20Rs.11185%20against%20Loan%20Number%20AK%2FEVF%2F2026%2F089%20on%2015%20Jun%202026." target="_blank" rel="noopener" class="btn btn-sm btn-emerald-soft">WhatsApp</a>
+                <button type="button" class="btn btn-sm btn-outline" onclick="copyTemplateText('cust-101', 'paid')">Copy</button>
+              </div>
+            </div>
+
+            <div class="detail-kv" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+              <div>
+                <span class="cust-cell-label" style="color:#b91c1c;">2. Overdue Reminder</span>
+                <div style="font-size:11.5px;color:#334155;line-height:1.4;">Dear Pranab Kumar Borah, your EMI of Rs.11185 (Due Date: 15 Jul 2026) for Loan Account Number AK/EVF/2026/089 is overdue. Kindly clear soon to avoid further penalty or CIBIL impact.</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <a href="sms:9864019283?body=Dear%20Pranab%20Kumar%20Borah%2C%20your%20EMI%20of%20Rs.11185%20(Due%20Date%3A%2015%20Jul%202026)%20for%20Loan%20Account%20Number%20AK%2FEVF%2F2026%2F089%20is%20overdue.%20Kindly%20clear%20soon%20to%20avoid%20further%20penalty%20or%20CIBIL%20impact." class="btn btn-sm btn-emerald-soft">SMS</a>
+                <a href="https://wa.me/919864019283?text=Dear%20Pranab%20Kumar%20Borah%2C%20your%20EMI%20of%20Rs.11185%20(Due%20Date%3A%2015%20Jul%202026)%20for%20Loan%20Account%20Number%20AK%2FEVF%2F2026%2F089%20is%20overdue.%20Kindly%20clear%20soon%20to%20avoid%20further%20penalty%20or%20CIBIL%20impact." target="_blank" rel="noopener" class="btn btn-sm btn-emerald-soft">WhatsApp</a>
+                <button type="button" class="btn btn-sm btn-outline" onclick="copyTemplateText('cust-101', 'overdue')">Copy</button>
+              </div>
+            </div>
+
+            <div class="detail-kv" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+              <div>
+                <span class="cust-cell-label" style="color:#1d4ed8;">3. Upcoming Due Reminder</span>
+                <div style="font-size:11.5px;color:#334155;line-height:1.4;">Dear Pranab Kumar Borah, your upcoming EMI of Rs.11185 for Loan Number AK/EVF/2026/089 is due on 15 Jul 2026. Please arrange payment on or before.</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <a href="sms:9864019283?body=Dear%20Pranab%20Kumar%20Borah%2C%20your%20upcoming%20EMI%20of%20Rs.11185%20for%20Loan%20Number%20AK%2FEVF%2F2026%2F089%20is%20due%20on%2015%20Jul%202026.%20Please%20arrange%20payment%20on%20or%20before." class="btn btn-sm btn-emerald-soft">SMS</a>
+                <a href="https://wa.me/919864019283?text=Dear%20Pranab%20Kumar%20Borah%2C%20your%20upcoming%20EMI%20of%20Rs.11185%20for%20Loan%20Number%20AK%2FEVF%2F2026%2F089%20is%20due%20on%2015%20Jul%202026.%20Please%20arrange%20payment%20on%20or%20before." target="_blank" rel="noopener" class="btn btn-sm btn-emerald-soft">WhatsApp</a>
+                <button type="button" class="btn btn-sm btn-outline" onclick="copyTemplateText('cust-101', 'upcoming')">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" onclick="closeLedgerModal()">Cancel</button>
       </div>
@@ -1593,7 +2121,7 @@
   </div>
 
   <!-- Modal: Collect EMI Payment (Movable / Draggable, Cancel / Submit) -->
-  <div id="paymentModal" class="modal-overlay hidden no-print" style="z-index:9999;">
+  <div id="paymentModal" class="modal-overlay no-print hidden" style="z-index:9999;">
     <div class="modal-box modal-sm" style="max-height:92vh;overflow-y:auto;z-index:9999;">
       <div class="modal-head" title="Drag to move popup">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -1606,32 +2134,36 @@
           </span>
           <div style="min-width:0;">
             <div style="font-weight:800;font-size:15.5px;">Collect EMI Payment</div>
-            <div id="payModalSub" style="font-size:11px;color:#cbd5e1;"></div>
+            <div id="payModalSub" style="font-size:11px;color:#cbd5e1;">AK/EVF/2026/105 • Installment #2</div>
           </div>
         </div>
         <button type="button" class="close-x" onclick="closePaymentModal()" aria-label="Close Payment Modal">×</button>
       </div>
       <form onsubmit="submitPaymentForm(event)" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
         <div class="modal-body" style="display:flex;flex-direction:column;gap:11px;">
-          <input type="hidden" id="payCustId" value="">
-          <input type="hidden" id="payInstMonth" value="">
+          <input type="hidden" id="payCustId" value="AK-1796037968658">
+          <input type="hidden" id="payInstMonth" value="2">
 
           <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:12px;display:flex;flex-direction:column;gap:5px;">
             <div style="display:flex;justify-content:space-between;gap:8px;">
               <span class="text-muted">Customer</span>
-              <strong id="payCustomerNameDisplay" style="text-align:right;color:#0f172a;">-</strong>
+              <strong id="payCustomerNameDisplay" style="text-align:right;color:#0f172a;">bn.v nmv/. zcv;</strong>
             </div>
             <div style="display:flex;justify-content:space-between;gap:8px;">
               <span class="text-muted">Scheduled Due Date</span>
-              <strong id="payScheduledDueDisplay" class="tabular" style="text-align:right;color:#1d4ed8;">-</strong>
+              <strong id="payScheduledDueDisplay" class="tabular" style="text-align:right;color:#1d4ed8;">30 Jan 2027 (EMI #2)</strong>
             </div>
             <div style="display:flex;justify-content:space-between;gap:8px;">
               <span class="text-muted">Recorded Payment Time</span>
-              <strong id="payRecordedTimeDisplay" class="tabular" style="text-align:right;color:#0f172a;">-</strong>
+              <strong id="payRecordedTimeDisplay" class="tabular" style="text-align:right;color:#0f172a;">02 Dec 2026 • 05:22 PM</strong>
             </div>
           </div>
 
-          <div id="payBalanceHint" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;font-size:11.5px;"></div>
+          <div id="payBalanceHint" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;font-size:11.5px;">
+        <div style="display:flex;justify-content:space-between;"><span>Total Payable (Contract):</span><strong class="tabular">₹10,739</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>Total Collected:</span><strong class="tabular text-emerald">₹0</strong></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid #bfdbfe;margin-top:3px;padding-top:3px;"><span>Remaining Net Due (incl. active fine):</span><strong class="tabular text-rose">₹10,739</strong></div>
+      </div>
 
           <div class="form-grid-2">
             <div>
@@ -1657,7 +2189,7 @@
 
           <div style="background:#0f172a;color:#ffffff;border-radius:9px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:12px;font-weight:700;color:#cbd5e1;">Total Payable Amount</span>
-            <strong id="payTotalPayableDisplay" class="tabular" style="font-size:17px;color:#34d399;">₹0</strong>
+            <strong id="payTotalPayableDisplay" class="tabular" style="font-size:17px;color:#34d399;">₹595</strong>
           </div>
 
           <div class="form-grid-2">
@@ -1683,7 +2215,7 @@
         </div>
         <div class="modal-foot">
           <button type="button" class="btn btn-outline" onclick="closePaymentModal()">Cancel</button>
-          <button type="submit" id="paySubmitBtn" class="btn btn-primary">Submit (₹0)</button>
+          <button type="submit" id="paySubmitBtn" class="btn btn-primary">Submit (₹595)</button>
         </div>
       </form>
     </div>
@@ -1801,7 +2333,7 @@
     <div class="modal-box modal-xl">
       <div class="modal-head no-print" title="Drag to move popup"><span class="modal-drag-grip" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="5" cy="3.5" r="1.3"></circle><circle cx="11" cy="3.5" r="1.3"></circle><circle cx="5" cy="8" r="1.3"></circle><circle cx="11" cy="8" r="1.3"></circle><circle cx="5" cy="12.5" r="1.3"></circle><circle cx="11" cy="12.5" r="1.3"></circle></svg></span>
         <div>
-          <div id="printModalTitle" style="font-weight:800;font-size:15px;">Printable Document</div>
+          <div id="printModalTitle" style="font-weight:800;font-size:15px;">Customer Ledger Sheet — bn.v nmv/. zcv; (AK/EVF/2026/105)</div>
           <div style="font-size:11px;color:#93c5fd;">EV FINANCE • AKAND ENTERPRISE • A4 Print &amp; Save PDF Ready</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -1810,7 +2342,254 @@
           <button type="button" class="close-x" onclick="closePrintModal()">×</button>
         </div>
       </div>
-      <div id="printModalBody" class="modal-body"></div>
+      <div id="printModalBody" class="modal-body">
+          <div class="print-sheet">
+            
+        <div class="print-letterhead">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:48px;height:48px;border-radius:11px;background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="15" cy="45" r="8.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.2"></circle>
+        <circle cx="15" cy="45" r="4.6" fill="#334155" stroke="#93c5fd" stroke-width="1.3"></circle>
+        <circle cx="15" cy="45" r="1.8" fill="#fde047"></circle>
+        <circle cx="49" cy="45" r="8.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.2"></circle>
+        <circle cx="49" cy="45" r="4.6" fill="#334155" stroke="#93c5fd" stroke-width="1.3"></circle>
+        <circle cx="49" cy="45" r="1.8" fill="#fde047"></circle>
+        <path d="M43 26L49 45" stroke="#cbd5e1" stroke-width="2.8" stroke-linecap="round"></path>
+        <path d="M40.5 38.5C43 34.5 51 34.5 54 38.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"></path>
+        <path d="M15 45L26 42" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"></path>
+        <path d="M19 36L16 42" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"></path>
+        <path d="M23 41H39L41 44H22Z" fill="#1e293b" stroke="#93c5fd" stroke-width="1.1"></path>
+        <path d="M10 35C11 29 17 27 25 27L28 38H38L41 22C41 20 44 19 46 21L49 34L42 40H21C16 40 12 38 10 35Z" fill="#ffffff"></path>
+        <path d="M13 27.5C15 24 22 24 28 26.5C30 27.2 30 29.5 27.5 29.5H14.5C12.8 29.5 12.2 28.5 13 27.5Z" fill="#0f172a"></path>
+        <path d="M8.5 28.5L13 27.5" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></path>
+        <path d="M43 21L41 13.5H36.5" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M39.5 13.5L38 9.5L35 9.5" stroke="#93c5fd" stroke-width="1.6" stroke-linecap="round"></path>
+        <ellipse cx="47.5" cy="21.5" rx="2.3" ry="2.8" fill="#fde047"></ellipse>
+        <path d="M22.5 31L19.5 35.5H22L20.8 39L24.8 34H22.2Z" fill="#2563eb"></path>
+      </svg>
+            </div>
+            <div>
+              <div style="font-size:23px;font-weight:900;letter-spacing:-0.01em;color:#0f172a;line-height:1.05;">EV FINANCE</div>
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;color:#2563eb;text-transform:uppercase;line-height:1.2;margin-top:2px;">AKAND ENTERPRISE</div>
+              <div style="font-size:11px;color:#334155;margin-top:3px;">Kaldoba-III, Agomani, Dhubri • Mob: 6000026802 • GSTIN: 18BBFPA2728G2ZY</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div style="background:#0f172a;color:#ffffff;padding:5px 11px;border-radius:6px;font-weight:800;font-size:11px;letter-spacing:0.05em;display:inline-block;">CUSTOMER LEDGER SHEET</div>
+          </div>
+        </div>
+      
+            <div class="print-grid-2">
+              <div class="print-box" style="margin:0;">
+                <div>Customer: <strong>bn.v nmv/. zcv;</strong> (6000026802)</div>
+                <div>Loan No: <strong class="tabular">AK/EVF/2026/105</strong> • ID: <strong class="tabular">XXXX XXXX 7978</strong></div>
+                <div>Address: fncnfvcnbvmbn</div>
+                <div>Guarantor: <strong>uytytryugiui</strong> (Father) • 08578864334789999 • ID: <strong class="tabular">XXXX XXXX 6788</strong></div>
+              </div>
+              <div class="print-box" style="margin:0;">
+                <div>Package Value: <strong class="tabular">₹12,737</strong> • Down: <strong class="tabular">₹1,998</strong></div>
+                <div>Total Payable: <strong class="tabular">₹10,739</strong> • EMI: <strong class="tabular">₹595 × 18m</strong></div>
+                <div>Total Paid: <strong class="tabular text-emerald">₹0</strong> • CIBIL: <strong class="tabular">675/900 (Fair)</strong></div>
+                <div>Remaining Balance Due: <strong class="tabular text-rose" style="font-size:14px;">₹10,739</strong></div>
+              </div>
+            </div>
+            <div class="print-box">
+              <div style="font-weight:800;margin-bottom:6px;text-transform:uppercase;">Installment Schedule (0 of 18 Paid)</div>
+              <table class="data-table">
+                <thead><tr><th class="text-center">#</th><th>Due Date</th><th>Status</th><th class="text-right">Basic EMI</th><th class="text-right">Penalty</th><th class="text-right">Total Paid</th><th>Payment Date &amp; Time</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="text-center tabular"><strong>#1</strong></td>
+              <td class="tabular">30 Dec 2026</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#2</strong></td>
+              <td class="tabular">30 Jan 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#3</strong></td>
+              <td class="tabular">28 Feb 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#4</strong></td>
+              <td class="tabular">30 Mar 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#5</strong></td>
+              <td class="tabular">30 Apr 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#6</strong></td>
+              <td class="tabular">30 May 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#7</strong></td>
+              <td class="tabular">30 Jun 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#8</strong></td>
+              <td class="tabular">30 Jul 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#9</strong></td>
+              <td class="tabular">30 Aug 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#10</strong></td>
+              <td class="tabular">30 Sep 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#11</strong></td>
+              <td class="tabular">30 Oct 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#12</strong></td>
+              <td class="tabular">30 Nov 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#13</strong></td>
+              <td class="tabular">30 Dec 2027</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#14</strong></td>
+              <td class="tabular">30 Jan 2028</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#15</strong></td>
+              <td class="tabular">29 Feb 2028</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#16</strong></td>
+              <td class="tabular">30 Mar 2028</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#17</strong></td>
+              <td class="tabular">30 Apr 2028</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹595</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          
+            <tr>
+              <td class="text-center tabular"><strong>#18</strong></td>
+              <td class="tabular">30 May 2028</td>
+              <td><strong>SCHEDULED</strong></td>
+              <td class="text-right tabular">₹624</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="text-right tabular">₹0</td>
+              <td class="tabular">-</td>
+            </tr>
+          </tbody>
+              </table>
+            </div>
+            <div class="print-box">
+              <div style="font-weight:800;margin-bottom:6px;text-transform:uppercase;">Recorded Transactions</div>
+              <table class="data-table">
+                <thead><tr><th>Date &amp; Time</th><th>Receipt Ref</th><th>Remark</th><th>Mode</th><th class="text-right">Amount</th></tr></thead>
+                <tbody><tr><td colspan="5" class="text-center">No transactions recorded yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       <div class="modal-foot no-print">
         <button type="button" class="btn btn-outline" onclick="closePrintModal()">Cancel</button>
         <button type="button" class="btn btn-outline" onclick="event.preventDefault(); event.stopPropagation(); executeGuaranteedPrint('#printModalBody');">Save as PDF</button>
@@ -1845,7 +2624,7 @@
           </div>
         </div>
         <div id="cloudModalStatusBox" style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;">
-          Status: <strong id="cloudModalStatusLabel">Ready</strong>
+          Status: <strong id="cloudModalStatusLabel">Syncing (5 Customers)...</strong>
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -1863,7 +2642,7 @@
     </div>
   </div>
 
-  <div id="toastBar" class="toast-bar hidden no-print"></div>
+  <div id="toastBar" class="toast-bar no-print hidden">Applied ₹450 fine on EMI #1 for Pranab Kumar Borah.</div>
 
   <script>
     // =========================================================================
@@ -1876,6 +2655,8 @@
     const SETTINGS_KEY = 'akand_ev_settings_v1';
     const CLEAN_PROD_FLAG_KEY = 'akand_ev_clean_prod_v1';
     const SAMPLE_CLEARED_KEY = 'ev_finance_sample_cleared_v1';
+    const SAMPLE_INITIALIZED_KEY = 'ev_sample_initialized';
+    const DELETED_IDS_KEY = 'ev_finance_deleted_ids_v1';
     const LEGACY_SAMPLE_IDS = new Set([
       'AK-AGS-26-003',
       'AK-AGS-26-002',
@@ -1887,12 +2668,15 @@
     const LATE_FINE_AMOUNT = 450;
 
     let db = [];
+    let deletedIds = [];
+    let sampleClearedFlag = false;
     let settings = {
       cloudUrl: '',
       autoSync: true,
       ownerPin: DEFAULT_PIN,
       lastCloudSync: '',
-      lastSyncState: ''
+      lastSyncState: '',
+      lastSyncError: ''
     };
 
     let currentView = 'dashboard';
@@ -2040,7 +2824,7 @@
 
     function makeInitialAvatar(name) {
       const initials = (String(name || 'EV').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('') || 'EV').toUpperCase();
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="18" fill="#0f172a"/><text x="48" y="57" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="800" fill="#93c5fd">${initials}</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="132" height="170" viewBox="0 0 132 170"><rect width="132" height="170" rx="12" fill="#0f172a"/><text x="66" y="98" text-anchor="middle" font-family="sans-serif" font-size="42" font-weight="800" fill="#93c5fd">${initials}</text></svg>`;
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
@@ -2794,7 +3578,8 @@
         waivedFineMonths,
         isSample: Boolean(raw.isSample || raw.isDemo),
         payments,
-        updatedAt: raw.updatedAt || Date.now()
+        deletedPaymentIds: Array.isArray(raw.deletedPaymentIds) ? raw.deletedPaymentIds.map(String) : [],
+        updatedAt: Number(raw.updatedAt) || Date.now()
       };
     }
 
@@ -2913,35 +3698,6 @@
     }
 
     function loadDatabase() {
-      let loaded = null;
-      let hasStoredArray = false;
-      for (const key of [PRIMARY_DB_KEY, MIRROR_DB_KEY]) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              hasStoredArray = true;
-              loaded = purgeLegacySampleArray(parsed);
-              break;
-            }
-          }
-        } catch (e) {
-          console.warn('Error loading storage key', key, e);
-        }
-      }
-
-      let sampleCleared = false;
-      try {
-        sampleCleared = localStorage.getItem(SAMPLE_CLEARED_KEY) === '1';
-      } catch (e) {}
-
-      if (!hasStoredArray && !sampleCleared) {
-        loaded = createSampleTestCustomers();
-      } else if (!loaded) {
-        loaded = [];
-      }
-
       try {
         const sRaw = localStorage.getItem(SETTINGS_KEY);
         if (sRaw) {
@@ -2965,15 +3721,69 @@
         }
       } catch (e) {}
 
+      try {
+        const delRaw = localStorage.getItem(DELETED_IDS_KEY);
+        if (delRaw) {
+          const parsedDel = JSON.parse(delRaw);
+          if (Array.isArray(parsedDel)) {
+            deletedIds = Array.from(new Set(parsedDel.map(String).filter(Boolean)));
+          }
+        }
+      } catch (e) {}
+
+      let sampleInitRaw = '';
+      try {
+        sampleClearedFlag = localStorage.getItem(SAMPLE_CLEARED_KEY) === '1' ||
+          deletedIds.includes('SAMPLE-AK-001') ||
+          deletedIds.includes('SAMPLE-AK-002');
+        sampleInitRaw = localStorage.getItem(SAMPLE_INITIALIZED_KEY) || '';
+        if (sampleInitRaw === 'cleared') sampleClearedFlag = true;
+      } catch (e) {}
+
+      let loaded = null;
+      let hasStoredArray = false;
+      for (const key of [PRIMARY_DB_KEY, MIRROR_DB_KEY]) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              hasStoredArray = true;
+              const delSet = new Set(deletedIds);
+              loaded = purgeLegacySampleArray(parsed).filter(c => {
+                if (delSet.has(String(c.id))) return false;
+                if (sampleClearedFlag && isSampleRecord(c)) return false;
+                return true;
+              });
+              break;
+            }
+          }
+        } catch (e) {
+          console.warn('Error loading storage key', key, e);
+        }
+      }
+
+      // Only seed the 2 sample records if NO cloud URL is configured yet, local storage has never initialized,
+      // and sampleCleared is false. When cloud URL IS configured, startupCloudSync() checks Google Sheets first!
+      const hasCloud = Boolean((settings.cloudUrl || '').trim());
+      if (!hasStoredArray && !sampleClearedFlag && !sampleInitRaw && !hasCloud) {
+        loaded = createSampleTestCustomers();
+        try { localStorage.setItem(SAMPLE_INITIALIZED_KEY, 'true'); } catch (e) {}
+      } else if (!loaded) {
+        loaded = [];
+      }
+
       db = loaded;
       persistAllKeys();
     }
 
     function clearSampleDemoData() {
-      const beforeCount = Array.isArray(db) ? db.length : 0;
       const currentList = Array.isArray(db) ? db : [];
+      const removedIds = currentList.filter(item => isSampleRecord(item)).map(item => String(item.id));
       db = currentList.filter(item => !isSampleRecord(item));
-      const removed = beforeCount - db.length;
+      const removed = removedIds.length;
+      deletedIds = Array.from(new Set([...deletedIds, ...removedIds, 'SAMPLE-AK-001', 'SAMPLE-AK-002']));
+      sampleClearedFlag = true;
       expandedCustomerIds.clear();
       if (activeLedgerId && !db.some(c => c.id === activeLedgerId)) {
         closeLedgerModal();
@@ -2981,12 +3791,13 @@
       try {
         localStorage.setItem(SAMPLE_CLEARED_KEY, '1');
         localStorage.setItem(CLEAN_PROD_FLAG_KEY, '1');
+        localStorage.setItem(SAMPLE_INITIALIZED_KEY, 'cleared');
       } catch (e) {}
-      commitAndRender({ skipAutoSync: removed === 0 });
+      commitAndRender();
       if (removed > 0) {
-        showToast(`Cleared ${removed} sample test customer(s). Ready for production!`);
+        showToast(`Cleared ${removed} sample test customer(s) permanently across devices!`);
       } else {
-        showToast('No sample data found — database is clean.');
+        showToast('Sample records permanently disabled across devices.');
       }
     }
 
@@ -3013,6 +3824,11 @@
         localStorage.setItem(GAS_URL_KEY, (settings.cloudUrl || '').trim());
         localStorage.setItem(AUTO_SYNC_KEY, settings.autoSync === false ? '0' : '1');
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(Array.from(new Set(deletedIds.map(String)))));
+        if (sampleClearedFlag) {
+          localStorage.setItem(SAMPLE_CLEARED_KEY, '1');
+          localStorage.setItem(SAMPLE_INITIALIZED_KEY, 'cleared');
+        }
       } catch (e) {
         console.error('Failed saving to localStorage:', e);
         showToast('Storage quota warning: consider exporting a JSON backup.');
@@ -3022,6 +3838,7 @@
     function commitAndRender(options) {
       persistAllKeys();
       renderApp();
+      syncCloudStatusUI();
       if (activeLedgerId && !document.getElementById('ledgerModal').classList.contains('hidden')) {
         const exists = db.find(c => c.id === activeLedgerId);
         if (exists) renderLedgerModalContent(exists);
@@ -4105,14 +4922,123 @@
     // 11. CLOUD SYNC (Google Sheets Web App URL + ID-Based Upsert)
     // =========================================================================
     const APPS_SCRIPT_CODE = `// Paste into Google Sheets -> Extensions -> Apps Script -> Deploy as Web App (Anyone)
-function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+function readCloudBackup_(ss) {
   var backupSheet = ss.getSheetByName("EV_Finance_Backup") || ss.getSheets()[0];
-  var data = backupSheet.getRange("A1").getValue();
-  if (!data) {
-    data = JSON.stringify({ customers: [], payments: [] });
+  var raw = backupSheet ? backupSheet.getRange("A1").getValue() : "";
+  if (!raw) {
+    try {
+      raw = PropertiesService.getScriptProperties().getProperty("EV_FINANCE_BACKUP_JSON") || "";
+    } catch (propErr) {}
   }
-  return ContentService.createTextOutput(data).setMimeType(ContentService.MimeType.JSON);
+  var state = { customers: [], deletedIds: [], sampleCleared: false, updatedAt: 0 };
+  if (raw && typeof raw === "string") {
+    try {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        state.customers = parsed.customers || (parsed.data && parsed.data.customers) || [];
+        state.deletedIds = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
+        state.sampleCleared = Boolean(parsed.sampleCleared);
+        state.updatedAt = Number(parsed.updatedAt || 0);
+      }
+    } catch (parseErr) {}
+  }
+  return state;
+}
+
+function mergeServerCustomerList_(existingList, incomingList, deletedMap, sampleCleared) {
+  var byId = {};
+  var order = [];
+
+  function isSample_(c, idStr) {
+    return Boolean((c && (c.isSample === true || c.isDemo === true)) || idStr === "SAMPLE-AK-001" || idStr === "SAMPLE-AK-002");
+  }
+
+  function mergeTwo_(a, b) {
+    var aTs = Number((a && a.updatedAt) || 0);
+    var bTs = Number((b && b.updatedAt) || 0);
+    var newer = bTs >= aTs ? b : a;
+    var older = bTs >= aTs ? a : b;
+
+    var delPayMap = {};
+    var aDel = Array.isArray(older.deletedPaymentIds) ? older.deletedPaymentIds : [];
+    var bDel = Array.isArray(newer.deletedPaymentIds) ? newer.deletedPaymentIds : [];
+    var i;
+    for (i = 0; i < aDel.length; i++) delPayMap[String(aDel[i])] = true;
+    for (i = 0; i < bDel.length; i++) delPayMap[String(bDel[i])] = true;
+
+    var payMap = {};
+    var mergedPayments = [];
+    var allPays = (Array.isArray(older.payments) ? older.payments : []).concat(Array.isArray(newer.payments) ? newer.payments : []);
+    for (i = 0; i < allPays.length; i++) {
+      var p = allPays[i];
+      if (!p) continue;
+      var pid = p.id ? String(p.id) : (String(p.receiptRef || "") + "|" + String(p.date || "") + "|" + String(p.amount || 0));
+      if (delPayMap[pid]) continue;
+      if (!payMap[pid]) {
+        payMap[pid] = p;
+        mergedPayments.push(p);
+      }
+    }
+
+    var merged = {};
+    var k;
+    for (k in older) { if (Object.prototype.hasOwnProperty.call(older, k)) merged[k] = older[k]; }
+    for (k in newer) { if (Object.prototype.hasOwnProperty.call(newer, k)) merged[k] = newer[k]; }
+    merged.photo = newer.photo || older.photo || "";
+    merged.payments = mergedPayments;
+    merged.deletedPaymentIds = Object.keys(delPayMap);
+    merged.updatedAt = Math.max(aTs, bTs);
+    return merged;
+  }
+
+  function ingest_(list) {
+    if (!Array.isArray(list)) return;
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (!c || typeof c !== "object") continue;
+      var idStr = String(c.id || c.loanId || c.loanNo || "");
+      if (!idStr) continue;
+      if (deletedMap[idStr]) continue;
+      if (sampleCleared && isSample_(c, idStr)) continue;
+      if (!byId[idStr]) {
+        byId[idStr] = c;
+        order.push(idStr);
+      } else {
+        byId[idStr] = mergeTwo_(byId[idStr], c);
+      }
+    }
+  }
+
+  ingest_(existingList);
+  ingest_(incomingList);
+
+  var out = [];
+  for (var j = 0; j < order.length; j++) {
+    out.push(byId[order[j]]);
+  }
+  return out;
+}
+
+function doGet(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var state = readCloudBackup_(ss);
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "ok",
+      customers: state.customers || [],
+      deletedIds: state.deletedIds || [],
+      sampleCleared: Boolean(state.sampleCleared),
+      updatedAt: Number(state.updatedAt || 0)
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      message: err.message,
+      customers: [],
+      deletedIds: [],
+      sampleCleared: false
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 function doPost(e) {
@@ -4121,16 +5047,61 @@ function doPost(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var backupSheet = ss.getSheetByName("EV_Finance_Backup") || ss.insertSheet("EV_Finance_Backup");
+    var existing = readCloudBackup_(ss);
+
     var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
-    backupSheet.getRange("A1").setValue(raw);
+    var incoming = JSON.parse(raw);
+    var inCustomers = incoming.customers || (incoming.data && incoming.data.customers) || [];
+    var inDeleted = Array.isArray(incoming.deletedIds) ? incoming.deletedIds : [];
 
-    var parsed = JSON.parse(raw);
-    var customers = parsed.customers || (parsed.data && parsed.data.customers) || [];
-
-    var summarySheet = ss.getSheetByName("Customer_Summary");
-    if (!summarySheet) {
-      summarySheet = ss.insertSheet("Customer_Summary");
+    var deletedMap = {};
+    var mergedDeletedIds = [];
+    var allDel = (existing.deletedIds || []).concat(inDeleted);
+    for (var i = 0; i < allDel.length; i++) {
+      var did = String(allDel[i] || "");
+      if (did && !deletedMap[did]) {
+        deletedMap[did] = true;
+        mergedDeletedIds.push(did);
+      }
     }
+
+    var mergedSampleCleared = Boolean(
+      existing.sampleCleared ||
+      incoming.sampleCleared ||
+      deletedMap["SAMPLE-AK-001"] ||
+      deletedMap["SAMPLE-AK-002"]
+    );
+
+    var mergedCustomers = mergeServerCustomerList_(existing.customers, inCustomers, deletedMap, mergedSampleCleared);
+
+    var payloadObj = {
+      app: "AKAND_ENTERPRISE_EV_FINANCE",
+      updatedAt: Date.now(),
+      sampleCleared: mergedSampleCleared,
+      deletedIds: mergedDeletedIds,
+      customers: mergedCustomers
+    };
+
+    var storeStr = JSON.stringify(payloadObj);
+    if (storeStr.length > 48000) {
+      var trimmedCustomers = mergedCustomers.map(function(c) {
+        var copy = {};
+        for (var k in c) { if (Object.prototype.hasOwnProperty.call(c, k)) copy[k] = c[k]; }
+        copy.photo = "";
+        return copy;
+      });
+      payloadObj.customers = trimmedCustomers;
+      storeStr = JSON.stringify(payloadObj);
+    }
+
+    backupSheet.getRange("A1").setValue(storeStr);
+    try {
+      if (storeStr.length <= 8500) {
+        PropertiesService.getScriptProperties().setProperty("EV_FINANCE_BACKUP_JSON", storeStr);
+      }
+    } catch (propSaveErr) {}
+
+    var summarySheet = ss.getSheetByName("Customer_Summary") || ss.insertSheet("Customer_Summary");
     summarySheet.clearContents();
 
     var headers = [
@@ -4142,24 +5113,24 @@ function doPost(e) {
     summarySheet.appendRow(headers);
     summarySheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
 
-    if (Array.isArray(customers) && customers.length > 0) {
-      var rows = customers.map(function(c) {
+    if (mergedCustomers.length > 0) {
+      var rows = mergedCustomers.map(function(c) {
         var pkgVal = Number(c.packageValue || c.totalAmount || 0);
         var downPay = Number(c.downPayment || 0);
-        var netPay = Number(c.netPayable || (pkgVal - downPay) || 0);
+        var netPay = Number(c.netPayable || c.totalPayable || (pkgVal - downPay) || 0);
         var totalPaid = Number(c.totalPaid || 0);
         var balanceDue = (c.balanceDue !== undefined) ? Number(c.balanceDue) : Math.max(0, netPay - totalPaid);
-        var status = balanceDue <= 0 ? "Cleared" : "Active";
-        var digits = String(c.aadhaar || "").replace(/\\D/g, "");
+        var status = c.status || (balanceDue <= 0 ? "Cleared" : "Active");
+        var digits = String(c.aadhaar || c.cIdNo || "").replace(/\\D/g, "");
         var last4 = digits.length >= 4 ? ("XXXX XXXX " + digits.slice(-4)) : "";
 
         return [
-          c.loanId || c.id || "",
+          c.loanNo || c.loanId || c.id || "",
           c.name || c.customerName || "",
           c.phone || c.mobile || "",
           last4,
           c.address || "",
-          c.vehicle || c.model || "",
+          c.vehicle || c.evModel || c.model || "",
           pkgVal,
           downPay,
           netPay,
@@ -4174,8 +5145,13 @@ function doPost(e) {
       summarySheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
     }
 
-    return ContentService.createTextOutput(JSON.stringify({ status: "ok", count: customers.length }))
-      .setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "ok",
+      count: mergedCustomers.length,
+      sampleCleared: mergedSampleCleared,
+      deletedIds: mergedDeletedIds,
+      customers: mergedCustomers
+    })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.message }))
       .setMimeType(ContentService.MimeType.JSON);
@@ -4201,6 +5177,7 @@ function doPost(e) {
       const modalInp = document.getElementById('cloudSetupUrlInput');
       if (viewInp && viewInp.value !== settings.cloudUrl) viewInp.value = settings.cloudUrl;
       if (modalInp && modalInp.value !== settings.cloudUrl) modalInp.value = settings.cloudUrl;
+      syncCloudStatusUI();
     }
 
     function toggleAutoSync(enabled) {
@@ -4210,7 +5187,7 @@ function doPost(e) {
       showToast(settings.autoSync ? 'Auto-Sync enabled (ON).' : 'Auto-Sync paused (OFF).');
     }
 
-    function syncCloudStatusUI(statusLabel) {
+    function syncCloudStatusUI(statusLabel, errDetail) {
       const hChk = document.getElementById('headerAutoSyncToggle');
       const mChk = document.getElementById('modalAutoSyncToggle');
       const vChk = document.getElementById('viewAutoSyncToggle');
@@ -4220,14 +5197,37 @@ function doPost(e) {
       if (vChk) vChk.checked = isOn;
 
       const label = statusLabel !== undefined ? statusLabel : (settings.lastSyncState || '');
+      const errMsg = errDetail !== undefined ? errDetail : (settings.lastSyncError || '');
+      const hasUrl = Boolean(getGasUrl());
+      const countText = `${db.length} Customer${db.length === 1 ? '' : 's'}`;
+
+      let displayBadge = '';
+      let badgeColor = '#34d399';
+      if (label === 'Syncing...') {
+        displayBadge = `Syncing (${countText})...`;
+        badgeColor = '#fde047';
+      } else if (label === 'Sync Failed') {
+        displayBadge = `Sync Failed${errMsg ? ': ' + errMsg : ''}`;
+        badgeColor = '#fca5a5';
+      } else if (label === 'Synced' || label === 'Auto-Synced') {
+        displayBadge = `${label}: ${countText}`;
+        badgeColor = '#34d399';
+      } else if (hasUrl) {
+        displayBadge = `Ready (${countText})`;
+        badgeColor = '#93c5fd';
+      } else {
+        displayBadge = `Local (${countText})`;
+        badgeColor = '#cbd5e1';
+      }
+
       const hTxt = document.getElementById('cloudSyncStatusText');
       if (hTxt) {
-        hTxt.textContent = label ? ('• ' + label) : '';
-        hTxt.style.color = label === 'Sync Failed' ? '#fca5a5' : (label === 'Syncing...' ? '#fde047' : '#34d399');
+        hTxt.textContent = '• ' + displayBadge;
+        hTxt.style.color = badgeColor;
       }
       const mLbl = document.getElementById('cloudModalStatusLabel');
       if (mLbl) {
-        mLbl.textContent = label || (settings.lastCloudSync ? `Last Sync: ${settings.lastCloudSync}` : 'Ready');
+        mLbl.textContent = displayBadge + (settings.lastCloudSync ? ` (Last: ${settings.lastCloudSync})` : '');
       }
     }
 
@@ -4250,7 +5250,11 @@ function doPost(e) {
       if (urlInp) setGasUrl(urlInp.value);
       closeCloudSetupModal();
       showToast(getGasUrl() ? 'Sync URL saved in ev_finance_gas_url!' : 'Cleared Sync URL.');
+      if (getGasUrl()) startupCloudSync();
     }
+
+    let cloudSyncInFlight = false;
+    let cloudSyncQueued = false;
 
     function scheduleBackgroundAutoSync() {
       if (settings.autoSync === false || !getGasUrl()) return;
@@ -4258,7 +5262,7 @@ function doPost(e) {
       syncCloudStatusUI('Syncing...');
       window.__autoSyncTimer = setTimeout(() => {
         pushToCloud({ isAuto: true });
-      }, 300);
+      }, 250);
     }
 
     async function syncCloudNow() {
@@ -4268,19 +5272,19 @@ function doPost(e) {
         showToast('Paste your Google Apps Script Web App URL in Script Setup / URL.');
         return;
       }
-      if (db.length === 0) {
-        await pullFromCloud();
-      } else {
-        await pushToCloud({ isAuto: false });
-      }
+      await pushToCloud({ isAuto: false });
     }
 
     function renderCloudView(container) {
+      const hasUrl = Boolean(getGasUrl());
+      const statusHtml = settings.lastSyncState === 'Sync Failed'
+        ? `<strong class="text-rose">Sync Failed${settings.lastSyncError ? ': ' + esc(settings.lastSyncError) : ''}</strong>`
+        : `<strong class="text-emerald">${esc(settings.lastSyncState ? `${settings.lastSyncState}: ${db.length} Customers` : (hasUrl ? `Connected (${db.length} Customers)` : 'Local Only'))}</strong>`;
       container.innerHTML = `
         <div class="view-toolbar">
           <div>
             <h2 class="view-title">Cloud Sync &amp; Recovery (Google Sheets)</h2>
-            <p class="view-subtitle">Back up and recover all customers &amp; payments across phones/laptops into ev_finance_db &amp; ghar_db (URL stored in ev_finance_gas_url).</p>
+            <p class="view-subtitle">True merge-before-push sync keeps every laptop &amp; mobile phone aligned with zero overwrites.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <button type="button" class="btn btn-outline" onclick="switchView('dashboard')">&larr; Back to Dashboard</button>
@@ -4299,16 +5303,16 @@ function doPost(e) {
                 <input type="checkbox" id="viewAutoSyncToggle" ${settings.autoSync !== false ? 'checked' : ''} onchange="toggleAutoSync(this.checked)" />
                 <span>Auto-Sync</span>
               </label>
-              <button type="button" class="btn btn-primary" onclick="pushToCloud({ isAuto: false })">Push Backup to Cloud</button>
-              <button type="button" class="btn btn-blue" onclick="pullFromCloud()">Pull &amp; Recover from Cloud</button>
+              <button type="button" class="btn btn-primary" onclick="pushToCloud({ isAuto: false })">Merge &amp; Sync Cloud</button>
+              <button type="button" class="btn btn-blue" onclick="pullFromCloud()">Pull &amp; Merge Now</button>
             </div>
           </div>
-          <div id="cloudStatusBox" style="margin-top:10px;font-size:12px;color:#475569;">
-            Last Sync: <strong>${esc(settings.lastCloudSync || 'Not synced yet')}</strong>${settings.lastSyncState ? ` &bull; Status: <strong class="text-emerald">${esc(settings.lastSyncState)}</strong>` : ''} &bull; Local Records: <strong class="tabular">${db.length}</strong>
+          <div id="cloudStatusBox" style="margin-top:10px;font-size:12.5px;color:#475569;">
+            Last Sync: <strong>${esc(settings.lastCloudSync || 'Not synced yet')}</strong> &bull; Status: ${statusHtml} &bull; Customers: <strong class="tabular">${db.length}</strong> &bull; Deleted IDs: <strong class="tabular">${deletedIds.length}</strong>
           </div>
           <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
             <div style="font-size:12px;color:#475569;">
-              <strong>Local JSON Backup &amp; Data Hygiene:</strong> Import a saved <code>.json</code> backup, export records, or clear any legacy sample/local data.
+              <strong>Local JSON Backup &amp; Data Hygiene:</strong> Import a saved <code>.json</code> backup, export records, or permanently clear sample/demo data across all devices.
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-sm btn-blue-soft" onclick="triggerRestoreJSON()">Upload / Restore JSON Data</button>
@@ -4321,7 +5325,7 @@ function doPost(e) {
 
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:13px;">Google Apps Script Setup Code (One-Time Sheet Setup)</strong>
+            <strong style="font-size:13px;">Google Apps Script Setup Code (Merge-Safe <code>Code.gs</code>)</strong>
             <button type="button" class="btn btn-sm btn-outline" onclick="copyAppsScript()">Copy Script</button>
           </div>
           <pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;font-size:11.5px;overflow-x:auto;margin:0;" class="tabular">${esc(APPS_SCRIPT_CODE)}</pre>
@@ -4338,20 +5342,7 @@ function doPost(e) {
       }).catch(() => showToast('Copy failed — please select and copy manually.'));
     }
 
-    async function pushToCloud(opts) {
-      const isAuto = Boolean(opts && opts.isAuto);
-      const url = getGasUrl();
-      if (!url) {
-        if (!isAuto) {
-          openCloudSetupModal();
-          showToast('Please paste your Google Apps Script Web App URL first.');
-        }
-        return;
-      }
-      const statusEl = document.getElementById('cloudStatusBox');
-      if (statusEl) statusEl.innerHTML = isAuto ? 'Auto-syncing backup to Google Sheets...' : 'Pushing backup to Google Sheets...';
-      syncCloudStatusUI('Syncing...');
-
+    function buildCloudPayloadObject() {
       const cloudCustomers = db.map(c => {
         const st = computeCustomerAccountState(c);
         return {
@@ -4381,11 +5372,13 @@ function doPost(e) {
       const payload = {
         app: 'AKAND_ENTERPRISE_EV_FINANCE',
         updatedAt: Date.now(),
+        sampleCleared: Boolean(sampleClearedFlag),
+        ev_sample_initialized: sampleClearedFlag ? 'cleared' : 'true',
+        deletedIds: Array.from(new Set(deletedIds.map(String).filter(Boolean))),
         customers: cloudCustomers,
         payments: cloudPayments
       };
 
-      // Google Sheets single-cell A1 limit is 50,000 characters — strip large inline photos if needed so records always sync
       let bodyStr = JSON.stringify(payload);
       let photoTrimmed = false;
       if (bodyStr.length > 48000) {
@@ -4393,31 +5386,183 @@ function doPost(e) {
         bodyStr = JSON.stringify(payload);
         photoTrimmed = true;
       }
+      return { payload, bodyStr, photoTrimmed };
+    }
+
+    function mergeCloudStateIntoLocal(cloudPayload) {
+      const incomingCustomers = extractCustomersFromBackupPayload(cloudPayload) || [];
+      const incomingDeleted = (cloudPayload && Array.isArray(cloudPayload.deletedIds))
+        ? cloudPayload.deletedIds.map(String).filter(Boolean)
+        : [];
+      const cloudCleared = Boolean(
+        cloudPayload && (
+          cloudPayload.sampleCleared === true ||
+          cloudPayload.ev_sample_initialized === 'cleared' ||
+          incomingDeleted.includes('SAMPLE-AK-001') ||
+          incomingDeleted.includes('SAMPLE-AK-002')
+        )
+      );
+
+      deletedIds = Array.from(new Set([...deletedIds.map(String).filter(Boolean), ...incomingDeleted]));
+      if (cloudCleared) {
+        sampleClearedFlag = true;
+        deletedIds = Array.from(new Set([...deletedIds, 'SAMPLE-AK-001', 'SAMPLE-AK-002']));
+        try {
+          localStorage.setItem(SAMPLE_CLEARED_KEY, '1');
+          localStorage.setItem(SAMPLE_INITIALIZED_KEY, 'cleared');
+        } catch (e) {}
+      }
+
+      const delSet = new Set(deletedIds);
+      const localFiltered = db.filter(c => {
+        if (!c || !c.id) return false;
+        if (delSet.has(String(c.id))) return false;
+        if (sampleClearedFlag && isSampleRecord(c)) return false;
+        return true;
+      });
+      const localCountBefore = localFiltered.length;
+      const localIdsBefore = new Set(localFiltered.map(c => String(c.id)));
+      db = localFiltered;
+
+      const mergedCount = mergeCustomerArraysById(incomingCustomers, delSet);
+
+      // Check if local has records or delete/clear flags not yet represented in cloud
+      const cloudIds = new Set(incomingCustomers.map(r => String((r && (r.id || r.loanId || r.loanNo)) || '')));
+      const localHasNewRecords = db.some(c => !cloudIds.has(String(c.id)));
+      const localHasNewDeletes = deletedIds.some(d => !incomingDeleted.includes(d)) || (sampleClearedFlag && !cloudCleared);
+      const cloudHasDifferentCount = db.length !== localCountBefore || db.some(c => !localIdsBefore.has(String(c.id)));
+
+      return {
+        mergedCount,
+        hadCloudCustomers: incomingCustomers.length > 0,
+        localNeedsPush: localHasNewRecords || localHasNewDeletes,
+        changedLocal: cloudHasDifferentCount || cloudCleared
+      };
+    }
+
+    async function startupCloudSync() {
+      const url = getGasUrl();
+      if (!url) return;
+      syncCloudStatusUI('Syncing...');
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.status === 'error') throw new Error(data.message || 'Apps Script error');
+
+        const mergeRes = mergeCloudStateIntoLocal(data);
+
+        // Seed 2 samples ONLY if BOTH local and Google Sheet are completely empty AND sampleCleared is false
+        if (db.length === 0 && !mergeRes.hadCloudCustomers && !sampleClearedFlag && !deletedIds.includes('SAMPLE-AK-001')) {
+          let localInit = '';
+          try { localInit = localStorage.getItem(SAMPLE_INITIALIZED_KEY) || ''; } catch (e) {}
+          if (!localInit) {
+            db = createSampleTestCustomers();
+            try { localStorage.setItem(SAMPLE_INITIALIZED_KEY, 'true'); } catch (e) {}
+            mergeRes.localNeedsPush = true;
+          }
+        }
+
+        if (mergeRes.localNeedsPush && settings.autoSync !== false) {
+          const { bodyStr } = buildCloudPayloadObject();
+          const postRes = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr
+          });
+          if (!postRes.ok) throw new Error('POST HTTP ' + postRes.status);
+          const postJson = await postRes.json().catch(() => null);
+          if (postJson && Array.isArray(postJson.customers)) {
+            mergeCloudStateIntoLocal(postJson);
+          }
+        }
+
+        settings.lastCloudSync = new Date().toLocaleString('en-IN');
+        settings.lastSyncState = 'Synced';
+        settings.lastSyncError = '';
+        commitAndRender({ skipAutoSync: true });
+        syncCloudStatusUI('Synced');
+      } catch (err) {
+        console.warn('Startup cloud sync failed:', err);
+        settings.lastSyncState = 'Sync Failed';
+        settings.lastSyncError = (err && err.message) ? err.message : 'Network error';
+        persistAllKeys();
+        syncCloudStatusUI('Sync Failed', settings.lastSyncError);
+      }
+    }
+
+    async function pushToCloud(opts) {
+      const isAuto = Boolean(opts && opts.isAuto);
+      const url = getGasUrl();
+      if (!url) {
+        if (!isAuto) {
+          openCloudSetupModal();
+          showToast('Please paste your Google Apps Script Web App URL first.');
+        }
+        return;
+      }
+      if (cloudSyncInFlight) {
+        cloudSyncQueued = true;
+        return;
+      }
+      cloudSyncInFlight = true;
+      const statusEl = document.getElementById('cloudStatusBox');
+      if (statusEl) statusEl.innerHTML = isAuto ? 'Merging &amp; auto-syncing with Google Sheets...' : 'Merging &amp; syncing with Google Sheets...';
+      syncCloudStatusUI('Syncing...');
 
       try {
-        const res = await fetch(url, {
+        // Step 1: Always GET latest records & deletedIds from Google Sheets BEFORE pushing (zero overwrites)
+        const getRes = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+        if (!getRes.ok) throw new Error('GET HTTP ' + getRes.status);
+        const cloudData = await getRes.json();
+        if (cloudData && cloudData.status === 'error') throw new Error(cloudData.message || 'Apps Script GET error');
+
+        mergeCloudStateIntoLocal(cloudData);
+        persistAllKeys();
+        renderApp();
+
+        // Step 2: Push complete combined array back to Google Sheets
+        const { bodyStr, photoTrimmed } = buildCloudPayloadObject();
+        const postRes = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: bodyStr
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!postRes.ok) throw new Error('POST HTTP ' + postRes.status);
+        const postData = await postRes.json().catch(() => null);
+        if (postData && postData.status === 'error') throw new Error(postData.message || 'Apps Script POST error');
+        if (postData && Array.isArray(postData.customers)) {
+          mergeCloudStateIntoLocal(postData);
+        }
+
         settings.lastCloudSync = new Date().toLocaleString('en-IN');
         settings.lastSyncState = isAuto ? 'Auto-Synced' : 'Synced';
+        settings.lastSyncError = '';
         commitAndRender({ skipAutoSync: true });
         syncCloudStatusUI(settings.lastSyncState);
         if (isAuto) {
-          showToast('Auto-Synced');
+          showToast(`Auto-Synced (${db.length} Customers)`);
         } else {
           showToast(photoTrimmed
-            ? 'Cloud backup pushed to Google Sheets (large photos kept local to fit Sheet cell limit)!'
-            : 'Cloud backup pushed to Google Sheets!');
+            ? `Synced ${db.length} Customers to Google Sheets (large photos kept local to fit Sheet cell limit)!`
+            : `Synced ${db.length} Customers to Google Sheets!`);
         }
       } catch (err) {
         console.error(err);
+        const errMsg = (err && err.message) ? err.message : 'Check Apps Script URL & internet';
         settings.lastSyncState = 'Sync Failed';
-        syncCloudStatusUI('Sync Failed');
-        if (statusEl) statusEl.innerHTML = '<span class="text-rose">Cloud Push failed. Check Apps Script deployment ("Anyone") & internet connection.</span>';
-        if (!isAuto) showToast('Cloud Push failed (check internet or Apps Script URL).');
+        settings.lastSyncError = errMsg;
+        persistAllKeys();
+        syncCloudStatusUI('Sync Failed', errMsg);
+        const statusNow = document.getElementById('cloudStatusBox');
+        if (statusNow) statusNow.innerHTML = `<span class="text-rose">Cloud Sync failed: ${esc(errMsg)}. Local data safely saved.</span>`;
+        if (!isAuto) showToast(`Cloud Sync failed: ${errMsg}`);
+      } finally {
+        cloudSyncInFlight = false;
+        if (cloudSyncQueued) {
+          cloudSyncQueued = false;
+          setTimeout(() => pushToCloud({ isAuto: true }), 150);
+        }
       }
     }
 
@@ -4429,54 +5574,83 @@ function doPost(e) {
         return;
       }
       const statusEl = document.getElementById('cloudStatusBox');
-      if (statusEl) statusEl.innerHTML = 'Pulling & recovering records from Google Sheets...';
+      if (statusEl) statusEl.innerHTML = 'Pulling &amp; merging records from Google Sheets...';
       syncCloudStatusUI('Syncing...');
 
       try {
         const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) throw new Error('GET HTTP ' + res.status);
         const data = await res.json();
-        const incoming = extractCustomersFromBackupPayload(data);
-        if (!incoming) throw new Error('Invalid cloud payload');
+        if (data && data.status === 'error') throw new Error(data.message || 'Apps Script error');
 
-        // Safe ID-based upsert preserving existing records and merging payments
-        const mergedCount = mergeCustomerArraysById(incoming);
+        mergeCloudStateIntoLocal(data);
         settings.lastCloudSync = new Date().toLocaleString('en-IN');
         settings.lastSyncState = 'Synced';
+        settings.lastSyncError = '';
         commitAndRender({ skipAutoSync: true });
         syncCloudStatusUI('Synced');
-        showToast(`Cloud Sync complete! ${mergedCount} records synced into ev_finance_db & ghar_db.`);
+        showToast(`Cloud Sync complete! ${db.length} Customers synced across devices.`);
       } catch (err) {
         console.error(err);
+        const errMsg = (err && err.message) ? err.message : 'Network or Apps Script error';
         settings.lastSyncState = 'Sync Failed';
-        syncCloudStatusUI('Sync Failed');
-        if (statusEl) statusEl.innerHTML = '<span class="text-rose">Cloud Pull failed. Offline fallback active (local data untouched).</span>';
-        showToast('Cloud Pull failed — local data remains safely intact.');
+        settings.lastSyncError = errMsg;
+        persistAllKeys();
+        syncCloudStatusUI('Sync Failed', errMsg);
+        if (statusEl) statusEl.innerHTML = `<span class="text-rose">Cloud Pull failed: ${esc(errMsg)}. Offline local data intact.</span>`;
+        showToast(`Cloud Pull failed: ${errMsg}`);
       }
     }
 
-    function mergeCustomerArraysById(incomingList) {
+    function mergeCustomerArraysById(incomingList, explicitDelSet) {
+      const delSet = explicitDelSet || new Set(deletedIds.map(String));
       const map = new Map();
-      db.forEach(c => map.set(String(c.id), c));
+      db.forEach(c => {
+        if (!c || !c.id) return;
+        if (delSet.has(String(c.id))) return;
+        if (sampleClearedFlag && isSampleRecord(c)) return;
+        map.set(String(c.id), c);
+      });
       let count = 0;
 
-      incomingList.forEach(raw => {
+      (Array.isArray(incomingList) ? incomingList : []).forEach(raw => {
+        if (!raw || typeof raw !== 'object') return;
         if (isLegacySampleRecord(raw)) return;
         const norm = normalizeCustomerRecord(raw);
         if (!norm) return;
+        if (delSet.has(String(norm.id))) return;
+        if (sampleClearedFlag && isSampleRecord(norm)) return;
+
         const existing = map.get(String(norm.id));
         if (!existing) {
           map.set(String(norm.id), norm);
         } else {
-          // Merge payments by id/receiptRef+date+amount and keep latest record fields
+          const delPaySet = new Set([
+            ...(Array.isArray(existing.deletedPaymentIds) ? existing.deletedPaymentIds.map(String) : []),
+            ...(Array.isArray(norm.deletedPaymentIds) ? norm.deletedPaymentIds.map(String) : [])
+          ]);
           const payMap = new Map();
           [...(existing.payments || []), ...(norm.payments || [])].forEach(p => {
-            const pKey = p.id || `${p.receiptRef}|${p.date}|${p.amount}`;
+            if (!p) return;
+            const pKey = p.id ? String(p.id) : `${p.receiptRef}|${p.date}|${p.amount}`;
+            if (delPaySet.has(pKey)) return;
             payMap.set(pKey, p);
           });
           const mergedCust = (Number(norm.updatedAt || 0) >= Number(existing.updatedAt || 0))
-            ? { ...existing, ...norm, photo: norm.photo || existing.photo || '', payments: Array.from(payMap.values()) }
-            : { ...norm, ...existing, photo: existing.photo || norm.photo || '', payments: Array.from(payMap.values()) };
+            ? {
+                ...existing,
+                ...norm,
+                photo: norm.photo || existing.photo || '',
+                payments: Array.from(payMap.values()),
+                deletedPaymentIds: Array.from(delPaySet)
+              }
+            : {
+                ...norm,
+                ...existing,
+                photo: existing.photo || norm.photo || '',
+                payments: Array.from(payMap.values()),
+                deletedPaymentIds: Array.from(delPaySet)
+              };
           map.set(String(norm.id), mergedCust);
         }
         count++;
@@ -4610,12 +5784,48 @@ function doPost(e) {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        uploadedPhotoBase64 = ev.target.result;
-        const p = document.getElementById('fPhotoPreview');
-        p.src = uploadedPhotoBase64;
-        p.classList.remove('hidden');
-        const clearBtn = document.getElementById('fPhotoClearBtn');
-        if (clearBtn) clearBtn.classList.remove('hidden');
+        const rawUrl = ev.target.result;
+        const setPhotoPreview = (dataUrl) => {
+          uploadedPhotoBase64 = dataUrl;
+          const p = document.getElementById('fPhotoPreview');
+          p.src = uploadedPhotoBase64;
+          p.classList.remove('hidden');
+          const clearBtn = document.getElementById('fPhotoClearBtn');
+          if (clearBtn) clearBtn.classList.remove('hidden');
+        };
+        try {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const targetW = 350;
+              const targetH = 450;
+              const canvas = document.createElement('canvas');
+              canvas.width = targetW;
+              canvas.height = targetH;
+              const ctx = canvas.getContext('2d');
+              const srcRatio = img.width / Math.max(1, img.height);
+              const dstRatio = targetW / targetH;
+              let sx = 0, sy = 0, sw = img.width, sh = img.height;
+              if (srcRatio > dstRatio) {
+                sw = Math.round(img.height * dstRatio);
+                sx = Math.round((img.width - sw) / 2);
+              } else {
+                sh = Math.round(img.width / dstRatio);
+                sy = 0; // Keep top-aligned framing for passport portrait
+              }
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, targetW, targetH);
+              ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+              setPhotoPreview(canvas.toDataURL('image/jpeg', 0.78));
+            } catch (cropErr) {
+              setPhotoPreview(rawUrl);
+            }
+          };
+          img.onerror = () => setPhotoPreview(rawUrl);
+          img.src = rawUrl;
+        } catch (err) {
+          setPhotoPreview(rawUrl);
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -4744,16 +5954,24 @@ function doPost(e) {
         commitAndRender();
         showToast('Customer updated! All calculations & views refreshed.');
       } else {
-        const seq = String(db.length + 101).padStart(3, '0');
+        const maxSeq = db.reduce((mx, item) => {
+          const m = String((item && item.loanNo) || '').match(/(\d+)$/);
+          const n = m ? parseInt(m[1], 10) : 0;
+          return n > mx ? n : mx;
+        }, 100);
+        const seq = String(maxSeq + 1).padStart(3, '0');
+        const uniqueSuffix = Math.random().toString(36).slice(2, 6).toUpperCase();
         const newCust = normalizeCustomerRecord({
           ...baseObj,
           cibilScore: 675,
-          id: 'AK-' + Date.now(),
+          id: 'AK-' + Date.now() + '-' + uniqueSuffix,
           loanNo: `AK/EVF/${financeDate.slice(0, 4)}/${seq}`,
           overdueFineActive: false,
           waivedFineMonths: [],
           isSample: false,
-          payments: []
+          payments: [],
+          deletedPaymentIds: [],
+          updatedAt: Date.now()
         });
         db.unshift(newCust);
         expandedCustomerIds.add(newCust.id);
@@ -5410,17 +6628,23 @@ function doPost(e) {
     function executePendingDelete() {
       if (!pendingDeleteAction) return;
       if (pendingDeleteAction.type === 'customer') {
-        const id = pendingDeleteAction.custId;
-        db = db.filter(c => c.id !== id);
+        const id = String(pendingDeleteAction.custId || '');
+        if (id) deletedIds = Array.from(new Set([...deletedIds.map(String), id]));
+        db = db.filter(c => String(c.id) !== id);
         expandedCustomerIds.delete(id);
         if (activeLedgerId === id) closeLedgerModal();
         closeDeleteConfirm();
         commitAndRender();
-        showToast('Customer record deleted.');
+        showToast('Customer record deleted permanently.');
       } else if (pendingDeleteAction.type === 'payment') {
         const { custId, payIdx } = pendingDeleteAction;
         const cust = db.find(c => c.id === custId);
         if (cust && cust.payments && cust.payments[payIdx]) {
+          const remPay = cust.payments[payIdx];
+          const pKey = remPay && remPay.id ? String(remPay.id) : (remPay ? `${remPay.receiptRef}|${remPay.date}|${remPay.amount}` : '');
+          if (pKey) {
+            cust.deletedPaymentIds = Array.from(new Set([...(Array.isArray(cust.deletedPaymentIds) ? cust.deletedPaymentIds.map(String) : []), pKey]));
+          }
           cust.payments.splice(payIdx, 1);
           cust.updatedAt = Date.now();
         }
@@ -5428,6 +6652,9 @@ function doPost(e) {
         commitAndRender();
         showToast('Transaction deleted and ledger recalculated.');
       } else if (pendingDeleteAction.type === 'clear_all') {
+        const allIds = db.map(c => String(c.id)).filter(Boolean);
+        deletedIds = Array.from(new Set([...deletedIds.map(String), ...allIds, 'SAMPLE-AK-001', 'SAMPLE-AK-002']));
+        sampleClearedFlag = true;
         db = [];
         expandedCustomerIds.clear();
         activeLedgerId = null;
@@ -5591,8 +6818,8 @@ function doPost(e) {
             </div>
 
             <div class="print-grid-2">
-              <div class="print-box" style="margin:0;display:flex;gap:12px;align-items:flex-start;">
-                <img src="${avatarSrc}" alt="${esc(c.name)}" style="width:66px;height:66px;border-radius:10px;object-fit:cover;border:1px solid #cbd5e1;" />
+              <div class="print-box" style="margin:0;display:flex;gap:14px;align-items:flex-start;">
+                <img src="${avatarSrc}" alt="${esc(c.name)}" class="passport-photo-print" />
                 <div>
                   <div style="font-weight:800;font-size:11px;text-transform:uppercase;color:#1d4ed8;margin-bottom:4px;">Borrower Particulars</div>
                   <div>Name: <strong>${esc(c.name)}</strong></div>
@@ -6009,11 +7236,13 @@ function doPost(e) {
     .sig-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 18px; padding-top: 6px; text-align: center; font-size: 11px; }
     .sig-space { height: 36px; }
     .sig-line { border-top: 1px solid #334155; padding-top: 5px; font-weight: 700; }
+    .passport-photo, .passport-photo-print { width: 132px; height: 170px; object-fit: cover; object-position: center top; border-radius: 6px; border: 1.5px solid #94a3b8; background: #ffffff; flex-shrink: 0; display: block; }
     .page-break { display: block; height: 0; margin: 0; border: none; page-break-before: always; break-before: page; }
     @page { size: A4 portrait; margin: 10mm 12mm; }
     @media print {
       body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
       .no-print, .popout-toolbar, button, .btn { display: none !important; }
+      .passport-photo, .passport-photo-print { width: 35mm !important; height: 45mm !important; object-fit: cover !important; object-position: center top !important; }
       .popout-paper, .print-sheet {
         display: block !important;
         visibility: visible !important;
@@ -6267,6 +7496,7 @@ function doPost(e) {
     .sig-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 18px; padding-top: 6px; text-align: center; font-size: 11px; }
     .sig-space { height: 36px; }
     .sig-line { border-top: 1px solid #334155; padding-top: 5px; font-weight: 700; }
+    .passport-photo, .passport-photo-print { width: 132px; height: 170px; object-fit: cover; object-position: center top; border-radius: 6px; border: 1.5px solid #94a3b8; background: #ffffff; flex-shrink: 0; display: block; }
     .page-break { display: flex; align-items: center; justify-content: center; margin: 18px 0 14px 0; border-top: 2px dashed #94a3b8; padding-top: 6px; }
     .page-break::after { content: 'Page 2 — Monthly EMI Schedule & Transactions'; font-size: 10.5px; font-weight: 700; color: #64748b; letter-spacing: 0.06em; text-transform: uppercase; }
     @media (max-width: 640px) { .print-grid-2, .print-grid-4 { grid-template-columns: 1fr; } }
@@ -6275,6 +7505,7 @@ function doPost(e) {
       body { background: #ffffff !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       .no-print { display: none !important; }
       .doc-wrap { max-width: 100% !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .passport-photo, .passport-photo-print { width: 35mm !important; height: 45mm !important; object-fit: cover !important; object-position: center top !important; }
       .page-break { display: block !important; height: 0 !important; margin: 0 !important; padding: 0 !important; border: none !important; page-break-before: always !important; break-before: page !important; }
       .page-break::after { display: none !important; content: none !important; }
       tr, td, th, .print-box, .sig-row { page-break-inside: avoid !important; }
@@ -6503,6 +7734,7 @@ function doPost(e) {
       loadDatabase();
       syncCloudStatusUI();
       renderApp();
+      startupCloudSync();
     });
   </script>
 
